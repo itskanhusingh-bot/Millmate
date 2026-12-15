@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b4a">
+<meta name="description" content="MillMate industrial chemical and plant calculators">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MillMate | Industrial Tools</title>
+<style>
+:root{--navy:#123b4a;--teal:#147d78;--bg:#f3f6f7;--card:#fff;--ink:#172b34;--muted:#647780;--line:#dce5e8;--soft:#e9f3f2;--danger:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(130deg,#123b4a,#176e70);color:white;padding:22px 18px 20px;border-radius:0 0 22px 22px}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:12px;background:#ffffff20;display:grid;place-items:center;font-weight:800;font-size:19px;border:1px solid #ffffff45}
+h1{font-size:23px;margin:0;letter-spacing:.2px}header p{margin:5px 0 0;color:#d4e6e7;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px 40px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 15px}
+.nav button{border:1px solid var(--line);background:white;border-radius:12px;padding:11px 5px;font-weight:650;color:var(--muted);font-size:12px}
+.nav button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #163c4a08}
+h2{font-size:18px;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px;line-height:1.4}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #cbd8dc;border-radius:10px;font:inherit;background:white;color:var(--ink);outline-color:var(--teal)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button.primary{background:var(--teal);color:white;border:0;border-radius:11px;padding:12px 16px;font-weight:700;margin-top:14px;width:100%;font-size:14px}
+.result{background:var(--soft);border:1px solid #c8e2df;border-radius:12px;padding:13px;margin-top:13px;display:none}
+.result strong{display:block;font-size:22px;color:#105d59;margin-top:3px}
+.result small{color:var(--muted)}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
+.stockrow{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+.stockrow:last-child{border:0}.stockrow small{display:block;color:var(--muted);margin-top:3px}
+.stockrow button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;color:var(--danger)}
+.pill{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:700;background:#e8f4ed;color:#187345;margin-top:5px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}.nav{gap:6px}.nav button{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">M</div><div><h1>MillMate</h1><p>Practical tools for industrial operations</p></div></div></header>
+<main>
+<div class="nav" role="tablist">
+<button class="active" data-tab="ppm">PPM</button><button data-tab="gl">G/L Prep</button><button data-tab="cons">Consumption</button>
+<button data-tab="cost">Cost</button><button data-tab="stock">Stock</button><button data-tab="tank">Tank</button>
+</div>
+
+<section class="panel active" id="ppm">
+<div class="card"><h2>PPM / dosing calculator</h2><p class="sub">Calculate active chemical requirement from flow and target dose. For water-like streams, 1 ppm ≈ 1 mg/L.</p>
+<div class="grid"><div><label>Flow (m³/day)</label><input id="pflow" type="number" min="0" step="any" placeholder="e.g. 1800"></div><div><label>Target dose (ppm)</label><input id="pdose" type="number" min="0" step="any" placeholder="e.g. 50"></div></div>
+<button class="primary" onclick="calcPPM()">Calculate chemical requirement</button>
+<div class="result" id="pr"><small>Required active chemical</small><strong id="pout">—</strong><span id="pdetail"></span></div></div>
+</section>
+
+<section class="panel" id="gl">
+<div class="card"><h2>G/L solution preparation</h2><p class="sub">Calculate chemical mass needed to prepare a solution at a specified concentration.</p>
+<div class="grid"><div><label>Target concentration (g/L)</label><input id="gconc" type="number" min="0" step="any" placeholder="e.g. 1"></div><div><label>Final solution volume (L)</label><input id="gvol" type="number" min="0" step="any" placeholder="e.g. 100"></div></div>
+<button class="primary" onclick="calcGL()">Calculate powder required</button>
+<div class="result" id="gr"><small>Required chemical mass</small><strong id="gout">—</strong><span id="gdetail"></span></div>
+<p class="note">This is a theoretical mass calculation. Follow the chemical supplier's dissolution, mixing, hydration and safety instructions.</p></div>
+</section>
+
+<section class="panel" id="cons">
+<div class="card"><h2>Chemical consumption</h2><p class="sub">Calculate dose in ppm from daily chemical consumption and process flow.</p>
+<div class="grid"><div><label>Flow (m³/day)</label><input id="cflow" type="number" min="0" step="any" placeholder="e.g. 1800"></div><div><label>Chemical used (kg/day)</label><input id="ckg" type="number" min="0" step="any" placeholder="e.g. 90"></div></div>
+<button class="primary" onclick="calcCons()">Calculate dosage</button>
+<div class="result" id="cr"><small>Equivalent dosage</small><strong id="cout">—</strong><span id="cdetail"></span></div></div>
+</section>
+
+<section class="panel" id="cost">
+<div class="card"><h2>Chemical cost calculator</h2><p class="sub">Estimate daily and monthly chemical spend, and cost per tonne of production if known.</p>
+<div class="grid"><div><label>Consumption (kg/day)</label><input id="kcons" type="number" min="0" step="any" placeholder="e.g. 90"></div><div><label>Price (₹/kg)</label><input id="kprice" type="number" min="0" step="any" placeholder="e.g. 120"></div><div><label>Operating days/month</label><input id="kdays" type="number" min="0" step="1" value="30"></div><div><label>Production (tonnes/day), optional</label><input id="kprod" type="number" min="0" step="any" placeholder="e.g. 250"></div></div>
+<button class="primary" onclick="calcCost()">Calculate cost</button>
+<div class="result" id="kr"><small>Estimated daily cost</small><strong id="kout">—</strong><span id="kdetail"></span></div></div>
+</section>
+
+<section class="panel" id="stock">
+<div class="card"><h2>Chemical stock register</h2><p class="sub">A simple on-device stock list. Data stays in this browser on this phone.</p>
+<div class="grid"><div><label>Chemical / item</label><input id="sname" placeholder="e.g. Flocculant"></div><div><label>Current stock (kg)</label><input id="sqty" type="number" min="0" step="any" placeholder="e.g. 250"></div><div><label>Low-stock level (kg)</label><input id="slow" type="number" min="0" step="any" placeholder="e.g. 50"></div></div>
+<button class="primary" onclick="addStock()">Add / update item</button><div id="stocklist" style="margin-top:12px"></div>
+<p class="note">Use the same item name to update its recorded quantity. This first version does not sync between devices or users. Export/backup is not yet included.</p></div>
+</section>
+
+<section class="panel" id="tank">
+<div class="card"><h2>Tank capacity calculator</h2><p class="sub">Calculate approximate volume for a rectangular or vertical cylindrical tank.</p>
+<label>Tank shape</label><select id="tshape" onchange="toggleTank()"><option value="rect">Rectangular</option><option value="cyl">Cylindrical (vertical)</option></select>
+<div id="rectfields" class="grid"><div><label>Length (m)</label><input id="tlen" type="number" min="0" step="any" placeholder="e.g. 3"></div><div><label>Width (m)</label><input id="twid" type="number" min="0" step="any" placeholder="e.g. 2"></div><div><label>Liquid height (m)</label><input id="thgt" type="number" min="0" step="any" placeholder="e.g. 1.5"></div></div>
+<div id="cylfields" class="grid" style="display:none"><div><label>Internal diameter (m)</label><input id="tdia" type="number" min="0" step="any" placeholder="e.g. 2"></div><div><label>Liquid height (m)</label><input id="tchgt" type="number" min="0" step="any" placeholder="e.g. 2.5"></div></div>
+<button class="primary" onclick="calcTank()">Calculate capacity</button>
+<div class="result" id="tr"><small>Calculated liquid volume</small><strong id="tout">—</strong><span id="tdetail"></span></div></div>
+</section>
+<footer>MillMate • Version 1.0 • Check all results against site procedures before operational use.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function val(id){return Number($(id).value)}
+function valid(ids){for(const id of ids){if($(id).value===""||!Number.isFinite(val(id))||val(id)<0){alert("Please enter valid non-negative values in all required fields.");return false}}return true}
+function show(id){$(id).style.display="block"}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.tab))}));
+function fmt(n,d=2){return n.toLocaleString("en-IN",{maximumFractionDigits:d})}
+function calcPPM(){if(!valid(["pflow","pdose"])||val("pflow")===0)return alert("Flow must be greater than zero.");let kg=val("pflow")*val("pdose")/1000;$("pout").textContent=fmt(kg)+" kg/day";$("pdetail").textContent="At "+fmt(val("pdose"))+" ppm in "+fmt(val("pflow"))+" m³/day. This is active chemical mass." ;show("pr")}
+function calcGL(){if(!valid(["gconc","gvol"]))return;let g=val("gconc")*val("gvol");$("gout").textContent=fmt(g)+" g ("+fmt(g/1000,3)+" kg)";$("gdetail").textContent=fmt(val("gconc"))+" g/L × "+fmt(val("gvol"))+" L";show("gr")}
+function calcCons(){if(!valid(["cflow","ckg"])||val("cflow")===0)return alert("Flow must be greater than zero.");let ppm=val("ckg")*1000/val("cflow");$("cout").textContent=fmt(ppm)+" ppm";$("cdetail").textContent="Based on "+fmt(val("ckg"))+" kg/day over "+fmt(val("cflow"))+" m³/day.";show("cr")}
+function calcCost(){if(!valid(["kcons","kprice","kdays"]))return;let daily=val("kcons")*val("kprice"),monthly=daily*val("kdays"),prod=val("kprod");$("kout").textContent="₹"+fmt(daily)+"/day";$("kdetail").textContent="Monthly estimate: ₹"+fmt(monthly)+(prod>0?" • Cost per tonne: ₹"+fmt(daily/prod):" • Enter production to calculate cost per tonne.");show("kr")}
+function toggleTank(){let c=$("tshape").value==="cyl";$("rectfields").style.display=c?"none":"grid";$("cylfields").style.display=c?"grid":"none"}
+function calcTank(){let l;if($("tshape").value==="rect"){if(!valid(["tlen","twid","thgt"]))return;l=val("tlen")*val("twid")*val("thgt")}else{if(!valid(["tdia","tchgt"]))return;l=Math.PI*Math.pow(val("tdia")/2,2)*val("tchgt")}let m3=l;$("tout").textContent=fmt(m3)+" m³";$("tdetail").textContent="Approximate capacity: "+fmt(m3*1000)+" litres.";show("tr")}
+let stocks=JSON.parse(localStorage.getItem("millmate_stock")||"[]");
+function saveStocks(){localStorage.setItem("millmate_stock",JSON.stringify(stocks));renderStocks()}
+function addStock(){let name=$("sname").value.trim();if(!name||$("sqty").value===""||$("slow").value==="")return alert("Enter item name, current stock and low-stock level.");let qty=val("sqty"),low=val("slow");if(qty<0||low<0)return alert("Quantities cannot be negative.");let i=stocks.findIndex(x=>x.name.toLowerCase()===name.toLowerCase());if(i>=0)stocks[i]={name,qty,low};else stocks.push({name,qty,low});$("sname").value=$("sqty").value=$("slow").value="";saveStocks()}
+function removeStock(i){if(confirm("Delete this stock item?")){stocks.splice(i,1);saveStocks()}}
+function renderStocks(){$("stocklist").innerHTML=stocks.length?"":'<p class="note">No stock items added yet.</p>';stocks.forEach((s,i)=>{let d=document.createElement("div");d.className="stockrow";let info=document.createElement("div");info.innerHTML="<b></b><small></small><span class='pill'></span>";info.querySelector("b").textContent=s.name;info.querySelector("small").textContent="Stock: "+fmt(s.qty)+" kg • Low level: "+fmt(s.low)+" kg";info.querySelector(".pill").textContent=s.qty<=s.low?"LOW STOCK":"OK";if(s.qty<=s.low)info.querySelector(".pill").style.background="#fff0ed",info.querySelector(".pill").style.color="#b42318";let btn=document.createElement("button");btn.textContent="Delete";btn.onclick=()=>removeStock(i);d.append(info,btn);$("stocklist").append(d)})}
+renderStocks();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}))}
+</script>
+</body></html>
